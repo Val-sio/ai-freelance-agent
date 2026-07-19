@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🤖 Агент поиска работы в ИИ-фрилансе — Россия 2026</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #161b22;
+    --card-hover: #1c2129;
+    --accent: #58a6ff;
+    --accent-glow: rgba(88,166,255,0.15);
+    --text: #c9d1d9;
+    --text-dim: #8b949e;
+    --border: #30363d;
+    --success: #3fb950;
+    --warning: #d29922;
+    --danger: #f85149;
+    --gradient-1: linear-gradient(135deg, #58a6ff 0%, #a371f7 100%);
+    --gradient-2: linear-gradient(135deg, #3fb950 0%, #58a6ff 100%);
+    --gradient-3: linear-gradient(135deg, #d29922 0%, #f85149 100%);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  .container { max-width: 960px; margin: 0 auto; padding: 24px; }
+  .header { text-align: center; margin-bottom: 32px; }
+  .header h1 { font-size: 28px; font-weight: 800; margin: 0 0 8px; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .header p { color: var(--text-dim); font-size: 15px; margin: 0; }
+  .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center; transition: all 0.2s; }
+  .stat-card:hover { border-color: var(--accent); background: var(--card-hover); }
+  .stat-value { font-size: 24px; font-weight: 800; background: var(--gradient-1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stat-label { font-size: 12px; color: var(--text-dim); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; justify-content: center; }
+  .filter-btn { background: var(--card); border: 1px solid var(--border); color: var(--text-dim); padding: 8px 18px; border-radius: 20px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+  .section-title { font-size: 18px; font-weight: 700; margin: 32px 0 16px; display: flex; align-items: center; gap: 8px; }
+  .section-title .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .platforms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .platform-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: all 0.25s; position: relative; overflow: hidden; }
+  .platform-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+  .platform-card.hidden { display: none; }
+  .platform-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .platform-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; color: #fff; }
+  .platform-icon.wz { background: linear-gradient(135deg, #ff6b35, #f7931e); }
+  .platform-icon.kw { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+  .platform-icon.fl { background: linear-gradient(135deg, #3498db, #2980b9); }
+  .platform-icon.hf { background: linear-gradient(135deg, #2ecc71, #27ae60); }
+  .platform-icon.wr { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+  .platform-icon.tg { background: linear-gradient(135deg, #0088cc, #005f8f); }
+  .platform-info h3 { margin: 0; font-size: 16px; font-weight: 700; }
+  .platform-info .tag { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .platform-body { font-size: 13px; color: var(--text-dim); line-height: 1.6; }
+  .platform-body .price-row { display: flex; justify-content: space-between; margin: 8px 0; padding: 6px 0; border-bottom: 1px dashed var(--border); }
+  .platform-body .price-row:last-child { border-bottom: none; }
+  .platform-body .label { color: var(--text-dim); }
+  .platform-body .value { font-weight: 700; color: var(--text); }
+  .platform-body .value.green { color: var(--success); }
+  .platform-body .value.orange { color: var(--warning); }
+  .platform-body .value.red { color: var(--danger); }
+  .platform-footer { margin-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 10px; font-weight: 600; }
+  .badge.beginner { background: rgba(63,185,80,0.12); color: var(--success); }
+  .badge.medium { background: rgba(210,153,34,0.12); color: var(--warning); }
+  .badge.pro { background: rgba(248,81,73,0.12); color: var(--danger); }
+  .badge.feature { background: rgba(88,166,255,0.12); color: var(--accent); }
+  .services-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .service-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; transition: all 0.2s; }
+  .service-card:hover { border-color: var(--accent); }
+  .service-card .service-icon { font-size: 28px; margin-bottom: 10px; }
+  .service-card h4 { margin: 0 0 6px; font-size: 15px; }
+  .service-card .service-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; line-height: 1.5; }
+  .service-card .price-tag { display: inline-block; background: var(--gradient-2); color: #fff; padding: 4px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+  .roadmap { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-top: 32px; }
+  .roadmap h3 { margin: 0 0 20px; font-size: 18px; }
+  .roadmap-step { display: flex; gap: 16px; margin-bottom: 16px; position: relative; }
+  .roadmap-step:not(:last-child)::before { content: ''; position: absolute; left: 19px; top: 40px; width: 2px; height: calc(100% + 8px); background: var(--border); }
+  .step-num { width: 40px; height: 40px; border-radius: 50%; background: var(--gradient-1); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; z-index: 1; }
+  .step-content h4 { margin: 0 0 4px; font-size: 15px; }
+  .step-content p { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+  .tip-card { background: rgba(88,166,255,0.05); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .tip-card .tip-title { font-weight: 700; font-size: 14px; margin-bottom: 6px; color: var(--accent); }
+  .tip-card .tip-text { font-size: 13px; color: var(--text-dim); line-height: 1.5; }
+  .action-bar { position: sticky; bottom: 0; background: rgba(15,17,23,0.95); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 16px 24px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 32px -24px -24px; }
+  .action-btn { padding: 10px 24px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; }
+  .action-btn.primary { background: var(--gradient-1); color: #fff; }
+  .action-btn.primary:hover { box-shadow: 0 0 24px var(--accent-glow); transform: translateY(-1px); }
+  .action-btn.secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .action-btn.secondary:hover { border-color: var(--accent); }
+  .hidden { display: none !important; }
+  .tab-content { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .tab-nav { display: flex; gap: 4px; background: var(--card); border-radius: 12px; padding: 4px; margin-bottom: 24px; border: 1px solid var(--border); }
+  .tab-nav button { flex: 1; padding: 10px; border: none; background: transparent; color: var(--text-dim); font-size: 13px; font-weight: 600; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+  .tab-nav button.active { background: var(--accent); color: #fff; }
+  .tab-nav button:hover:not(.active) { color: var(--text); }
+  .price-range { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .price-range .bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .price-range .bar-fill { height: 100%; border-radius: 3px; }
+  .price-range .bar-fill.green { background: var(--success); }
+  .price-range .bar-fill.orange { background: var(--warning); }
+  .price-range .bar-fill.red { background: var(--danger); }
+  @media print {
+    body { background: #fff; color: #000; }
+    .tab-nav, .action-bar, .filters { display: none !important; }
+    .tab-content.hidden { display: block !important; }
+    .platform-card, .service-card, .tip-card, .roadmap { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🤖 Агент поиска работы в ИИ-фрилансе</h1>
+    <p>Российский рынок • Актуально на июль 2026</p>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-value">+109%</div>
+      <div class="stat-label">Рост спроса на ИИ за год</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">2 429</div>
+      <div class="stat-label">ИИ-фрилансеров на FL.ru</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">+43%</div>
+      <div class="stat-label">Рост цен на ИИ-услуги</div>
+    </div>
+  </div>
+
+  <div class="tab-nav">
+    <button class="active" onclick="switchTab('platforms')">📊 Площадки</button>
+    <button onclick="switchTab('services')">💼 Услуги</button>
+    <button onclick="switchTab('roadmap')">🗺️ Маршрут</button>
+    <button onclick="switchTab('tips')">💡 Советы</button>
+  </div>
+
+  <div id="tab-platforms" class="tab-content">
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterPlatforms('all')">Все</button>
+      <button class="filter-btn" onclick="filterPlatforms('beginner')">🟢 Новичкам</button>
+      <button class="filter-btn" onclick="filterPlatforms('medium')">🟡 Средний</button>
+      <button class="filter-btn" onclick="filterPlatforms('pro')">🔴 Профи</button>
+    </div>
+
+    <div class="platforms-grid" id="platformsGrid">
+      <div class="platform-card" data-level="beginner">
+        <div class="platform-header">
+          <div class="platform-icon wz">WZ</div>
+          <div class="platform-info">
+            <h3>Workzilla</h3>
+            <div class="tag">Регистрация за 5 мин</div>
+          </div>
+        </div>
+        <div class="platform-body">
+          <div class="price-row"><span class="label">Мин. чек</span><span class="value green">от 500 ₽</span></div>
+          <div class="price-row"><span class="label">Комиссия</span><span class="value orange">10–15%</span></div>
+          <div class="price-row"><span class="label">Безопасная сделка</span><span class="value green">Да</span></div>
+          <div class="price-row"><span class="label">Поддержка</span><span class="value">24/7</span></div>
+          <p style="margin-top:10px;font-size:12px;">Идеально для первых заказов: презентации в ChatGPT, посты, обработка фото, простые боты.</p>
+        </div>
+        <div class="platform-footer">
+          <span class="badge beginner">Новичкам</span>
+          <span class="badge feature">Быстрый старт</span>
+          <span class="badge feature">Малые чеки</span>
+        </div>
+      </div>
+
+      <div class="platform-card" data-level="beginner">
+        <div class="platform-header">
+          <div class="platform-icon kw">KW</div>
+          <div class="platform-info">
+            <h3>Kwork</h3>
+            <div class="tag">Категория ИИ +200%/год</div>
+          </div>
+        </div>
+        <div class="platform-body">
+          <div class="price-row"><span class="label">Фикс. цена</span><span class="value green">от 500 ₽</span></div>
+          <div class="price-row"><span class="label">Комиссия</span><span class="value orange">20%</span></div>
+          <div class="price-row"><span class="label">Автозаказы</span><span class="value green">Да</span></div>
+          <div class="price-row"><span class="label">Упаковка</span><span class="value">Кворки</span></div>
+          <p style="margin-top:10px;font-size:12px;">Создавайте кворки «Настрою чат-бота за 5 000 ₽» и получайте заказы на автопилоте.</p>
+        </div>
+        <div class="platform-footer">
+          <span class="badge beginner">Новичкам</span>
+          <span class="badge feature">Автопилот</span>
+          <span class="badge feature">Фикс. цены</span>
+        </div>
+      </div>
+
+      <div class="platform-card" data-level="medium">
+        <div class="platform-header">
+          <div class="platform-icon fl">FL</div>
+          <div class="platform-info">
+            <h3>FL.ru</h3>
+            <div class="tag">2 429 ИИ-фрилансеров</div>
+          </div>
+        </div>
+        <div class="platform-body">
+          <div class="price-row"><span class="label">Средний чек</span><span class="value orange">30–150K ₽</span></div>
+          <div class="price-row"><span class="label">Комиссия</span><span class="value orange">10%</span></div>
+          <div class="price-row"><span class="label">Договор</span><span class="value green">Возможен</span></div>
+          <div class="price-row"><span class="label">Портфолио</span><span class="value">Обязательно</span></div>
+          <p style="margin-top:10px;font-size:12px;">Серьёзные заказчики, крупные проекты. Нужно портфолио и кейсы. PRO-доступ для заказчиков.</p>
+        </div>
+        <div class="platform-footer">
+          <span class="badge medium">Средний</span>
+          <span class="badge feature">Крупные чеки</span>
+          <span class="badge feature">Договора</span>
+        </div>
+      </div>
+
+      <div class="platform-card" data-level="medium">
+        <div class="platform-header">
+          <div class="platform-icon hf">HF</div>
+          <div class="platform-info">
+            <h3>Habr Freelance</h3>
+            <div class="tag">IT-специалисты</div>
+          </div>
+        </div>
+        <div class="platform-body">
+          <div class="price-row"><span class="label">Чек</span><span class="value orange">50–300K ₽</span></div>
+          <div class="price-row"><span class="label">Комиссия</span><span class="value green">0%</span></div>
+          <div class="price-row"><span class="label">Аудитория</span><span class="value">Техническая</span></div>
+          <div class="price-row"><span class="label">Репутация</span><span class="value">Важна</span></div>
+          <p style="margin-top:10px;font-size:12px;">Прямой контакт с заказчиком, нет комиссии. Требуется репутация на Хабре или сильное резюме.</p>
+        </div>
+        <div class="platform-footer">
+          <span class="badge medium">Средний</span>
+          <span class="badge feature">0% комиссии</span>
+          <span class="badge feature">IT-аудитория</span>
+        </div>
+      </div>
+
+      <div class="platform-card" data-level="pro">
+        <div class="platform-header">
+          <div class="platform-icon wr">WR</div>
+          <div class="platform-info">
+            <h3>Weblancer</h3>
+            <div class="tag">Проекты любой сложности</div>
+          </div>
+        </div>
+        <div class="platform-body">
+          <div class="price-row"><span class="label">Чек</span><span class="value red">от 100K ₽</span></div>
+          <div class="price-row"><span class="label">Комиссия</span><span class="value orange">10%</span></div>
+          <div class="price-row"><span class="label">Конкуренция</span><span class="value red">Высокая</span></div>
+          <div class="price-row"><span class="label">Тип проектов</span><span class="value">Enterprise</span></div>
+          <p style="margin-top:10px;font-size:12px;">Крупные проекты для опытных специалистов. AI-аналитика, агенты, интеграции с ERP/CRM.</p>
+        </div>
+        <div class="platform-footer">
+          <span class="badge pro">Профи</span>
+          <span class="badge feature">Enterprise</span>
+          <span class="badge feature">Высокие чеки</span>
+        </div>
+      </div>
+
+      <div class="platform-card" data-level="beginner">
+        <div class="platform-header">
+          <div class="platform-icon tg">TG</div>
+          <div class="platform-info">
+            <h3>Telegram-каналы</h3>
+            <div class="tag">Фриланс-биржи в TG</div>
+          </div>
+        </div>
+        <div class="platform-body">
+          <div class="price-row"><span class="label">Чек</span><span class="value green">Любой</span></div>
+          <div class="price-row"><span class="label">Комиссия</span><span class="value green">0%</span></div>
+          <div class="price-row"><span class="label">Риски</span><span class="value red">Без гарантий</span></div>
+          <div class="price-row"><span class="label">Скорость</span><span class="value green">Мгновенно</span></div>
+          <p style="margin-top:10px;font-size:12px;">Каналы вроде @freelance_habr, @kworkru, @fl_ru. Быстрые заказы, но без защиты сделки.</p>
+        </div>
+        <div class="platform-footer">
+          <span class="badge beginner">Новичкам</span>
+          <span class="badge feature">0% комиссии</span>
+          <span class="badge feature">Быстро</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-services" class="tab-content hidden">
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterServices('all')">Все</button>
+      <button class="filter-btn" onclick="filterServices('beginner')">🟢 Старт</button>
+      <button class="filter-btn" onclick="filterServices('medium')">🟡 Рост</button>
+      <button class="filter-btn" onclick="filterServices('pro')">🔴 Профи</button>
+    </div>
+
+    <div class="services-list" id="servicesList">
+      <div class="service-card" data-level="beginner">
+        <div class="service-icon">📝</div>
+        <h4>AI-копирайтинг</h4>
+        <div class="service-desc">Лендинги, SEO-статьи, email-рассылки, посты. Не просто «сгенерирую текст», а «напишу конверсионный лендинг».</div>
+        <div class="price-tag">3 000 – 60 000 ₽</div>
+        <div class="price-range">
+          <div class="bar"><div class="bar-fill green" style="width:30%"></div></div>
+          <span style="font-size:11px;color:var(--text-dim)">Низкий порог входа</span>
+        </div>
+      </div>
+
+      <div class="service-card" data-level="beginner">
+        <div class="service-icon">🎨</div>
+        <h4>Генерация изображений</h4>
+        <div class="service-desc">Midjourney, DALL-E, Stable Diffusion. Визуальные концепции для брендов, соцсетей, рекламы.</div>
+        <div class="price-tag">300 – 150 000 ₽</div>
+        <div class="price-range">
+          <div class="bar"><div class="bar-fill green" style="width:25%"></div></div>
+          <span style="font-size:11px;color:var(--text-dim)">Старт с 300 ₽/изображение</span>
+        </div>
+      </div>
+
+      <div class="service-card" data-level="medium">
+        <div class="service-icon">🤖</div>
+        <h4>AI-чатботы</h4>
+        <div class="service-desc">Telegram-боты, интеграция с CRM, базы знаний. Botpress, Voiceflow, Make/Zapier.</div>
+        <div class="price-tag">5 000 – 400 000 ₽</div>
+        <div class="price-range">
+          <div class="bar"><div class="bar-fill orange" style="width:55%"></div></div>
+          <span style="font-size:11px;color:var(--text-dim)">Средний уровень</span>
+        </div>
+      </div>
+
+      <div class="service-card" data-level="medium">
+        <div class="service-icon">🎬</div>
+        <h4>AI-видео</h4>
+        <div class="service-desc">Reels, Shorts, озв
